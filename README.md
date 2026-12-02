@@ -13,9 +13,10 @@ It allows MCP-compatible AI assistants (Antigravity, Claude Desktop, Cursor, VS 
 
 ## Features
 
+- **End-to-End Task Execution & Analysis**: Launch a task with `run_task_and_analyze`, wait automatically until completion with live MCP progress notifications (`wait_for_task`), and retrieve analyzed results, severity breakdowns, detailed findings, coverage, and Markdown reports (`analyze_task`).
 - **Task Lifecycle Control**: Spawn, list, inspect, pause, and resume autonomous penetration testing tasks.
 - **Operator Steering**: Inject strategic operator hints into running tasks via `add_task_hint`.
-- **Findings & Coverage Inspection**: Retrieve task-scoped vulnerabilities and explore the per-task Asset Coverage Graph.
+- **Findings, Reports & Coverage**: Retrieve task-scoped vulnerabilities, full finding proof-of-exploitation details (`get_finding_detail`), generated Markdown reports (`get_task_report`), and the Asset Coverage Graph.
 - **Asset Graph & MITM Traffic**: Query the global Asset Graph (including ARTEX DSL filters) and search recorded HTTP exchanges from the MITM proxy (`:8788`).
 - **Zero-Config Local Auth**: Automatically discovers ARTEX's `jwt.key` and signs short-lived HS256 session tokens, or accepts an explicit `ARTEX_TOKEN`.
 - **Multiple Transports**: Supports `stdio` (default), `streamable-http`, and `sse`.
@@ -78,7 +79,15 @@ It caches and renews 7-day HS256 tokens (`sub: "ARTEX"`) automatically.
 
 ---
 
-## Available Tools (13)
+## Available Tools (18)
+
+### End-to-End Automation & Analysis
+
+| Tool | Description | Key Parameters |
+| :--- | :--- | :--- |
+| `run_task_and_analyze` | Spawn a task, wait until it finishes, and return analyzed results, findings, and report | `goal` *(required)*, `name`, `description`, `category_id`, `company_ids`, `llm_profile_id`, `timeout_seconds`, `seed_first_intent`, `parent_ref`, `poll_interval_seconds` (default `5.0`), `max_wait_seconds` (default `1800.0`), `stop_on_paused` (default `True`), `include_report`, `include_finding_details`, `include_intents` |
+| `wait_for_task` | Poll a task until it reaches a terminal state (`done`, `failed`, `timeout`) or pauses | `task_id` *(required)*, `poll_interval_seconds` (default `5.0`), `max_wait_seconds` (default `1800.0`), `stop_on_paused` (default `True`) |
+| `analyze_task` | Aggregate task status, outcome, coverage, enriched findings, severity summary, pending intercepts, and Markdown report | `task_id` *(required)*, `include_report` (default `True`), `include_finding_details` (default `True`), `include_intents` (default `False`) |
 
 ### Task Management & Execution
 
@@ -91,11 +100,13 @@ It caches and renews 7-day HS256 tokens (`sub: "ARTEX"`) automatically.
 | `resume_task` | Resume a paused task | `task_id` *(required)* |
 | `add_task_hint` | Send an operator hint/goal to steer a running task | `task_id` *(required)*, `text`, `hints` |
 
-### Findings, Graphs & Traffic
+### Findings, Reports, Graphs & Traffic
 
 | Tool | Description | Key Parameters |
 | :--- | :--- | :--- |
 | `list_task_findings` | List confirmed vulnerabilities for a specific task | `task_id` *(required)* |
+| `get_finding_detail` | Retrieve full finding record including proof report and traffic bindings | `finding_id` *(required)*, `context_task_id` |
+| `get_task_report` | Retrieve ARTEX's generated Markdown report for a task | `task_id` *(required)* |
 | `get_task_graph` | Retrieve the exploration coverage graph for a task | `task_id` *(required)* |
 | `list_assets` | Query the global Asset Graph (domains, IPs, ports, web services) | `asset_type`, `company_id`, `task_id`, `dsl`, `limit` (default `50`), `offset` |
 | `search_traffic` | Search HTTP requests/responses recorded by the MITM proxy (`:8788`) | `limit` (default `25`), `page`, `host`, `method`, `path`, `status`, `q` |
